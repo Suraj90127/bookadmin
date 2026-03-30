@@ -30,12 +30,12 @@
 //   <div className="relative">
 //     <div className="relative w-32 h-32">
 //       <div
-//         className="absolute w-full h-full rounded-full border-[3px] border-gray-100/10 border-r-[#14805e] border-b-[#14805e] animate-spin"
+//         className="absolute w-full h-full rounded-full border-[3px] border-gray-100/10 border-r-[#144580] border-b-[#144580] animate-spin"
 //         style={{ animationDuration: '3s' }}
 //       ></div>
 
 //       <div
-//         className="absolute w-full h-full rounded-full border-[3px] border-gray-100/10 border-t-[#14805e] animate-spin"
+//         className="absolute w-full h-full rounded-full border-[3px] border-gray-100/10 border-t-[#144580] animate-spin"
 //         style={{ animationDuration: '2s', animationDirection: 'reverse' }}
 //       ></div>
 //     </div>
