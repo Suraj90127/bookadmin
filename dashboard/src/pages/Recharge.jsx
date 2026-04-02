@@ -32,7 +32,10 @@ const STATUS_ICONS = {
 function Recharge() {
   const dispatch = useDispatch();
   const { rechargeData = [], loading, updating, pagination, errorMessage, successMessage } = useSelector((state) => state.wallet);
+  const { userInfo } = useSelector((state) => state.auth);
 
+  console.log("userInfoddd",userInfo);
+  
   // State management
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -215,11 +218,14 @@ function Recharge() {
     const completed = rechargeData.filter(r => r.status === 1 || r.status === 'completed').length;
     const rejected = rechargeData.filter(r => r.status === 'rejected').length;
     const totalAmount = rechargeData.reduce((sum, r) => sum + r.money, 0);
+    const totalcomAmount = rechargeData.reduce((sum, r) => {
+  return r.status === "completed" ? sum + r.money : sum;
+}, 0);
     const todayAmount = rechargeData
       .filter(r => (r.status === 1 || r.status === 'completed') && new Date(r.createdAt).toDateString() === new Date().toDateString())
       .reduce((sum, r) => sum + r.money, 0);
 
-    return { total, pending, completed, rejected, totalAmount, todayAmount };
+    return { total, pending, completed, rejected, totalAmount, todayAmount ,totalcomAmount};
   };
 
   const stats = calculateStats();
@@ -242,7 +248,7 @@ function Recharge() {
       <div className="mx-auto overflow-hidden relative text-sm p-2 md:p-6">
         <div className="mt-4">
           <header className="bg-gradient-to-r from-teal-600 to-cyan-700 text-white shadow-lg">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div className="w-[90%] mx-auto px-4 sm:px-6 lg:px-8 py-6">
               <div className="flex justify-between items-center">
                 <div>
                   <h1 className="text-2xl font-bold">Recharge Management</h1>
@@ -277,7 +283,7 @@ function Recharge() {
               </div>
 
               {/* Stats */}
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mt-6">
                 <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4">
                   <div className="text-sm opacity-90">Total Recharges</div>
                   <div className="text-2xl font-bold mt-1">{pagination.total || 0}</div>
@@ -295,6 +301,12 @@ function Recharge() {
                   <div className="text-2xl font-bold mt-1">{stats.rejected}</div>
                 </div>
                 <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4">
+                  <div className="text-sm opacity-90">Total Complete Amount</div>
+                  <div className="text-2xl font-bold mt-1">
+                    ₹{stats.totalcomAmount}
+                  </div>
+                </div>
+                <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4">
                   <div className="text-sm opacity-90">Total Amount</div>
                   <div className="text-2xl font-bold mt-1">
                     ₹{stats.totalAmount}
@@ -305,7 +317,7 @@ function Recharge() {
           </header>
 
           {/* Main Content */}
-          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <main className="w-[90%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
             {/* Filters Section */}
             <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -396,7 +408,8 @@ function Recharge() {
                               <div className="text-sm">
                                 <div className="font-medium flex items-center">
                                   <User className="w-4 h-4 mr-1 text-gray-400" />
-                                  User: {recharge.userId?.slice(-8)}
+                                  {/* User: {recharge.userId?.slice(-8)} */}
+                                  User: {recharge.userName}
                                 </div>
                                 <div className="text-gray-500 flex items-center mt-1">
                                   <Phone className="w-4 h-4 mr-1" />
@@ -431,6 +444,8 @@ function Recharge() {
                                 {formatDate(recharge.createdAt)}
                               </div>
                             </td>
+                            {userInfo.role==="supperadmin" ? (
+
                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                               {(recharge.status === 0 || recharge.status === 'pending') && (
                                 <StatusUpdateDropdown 
@@ -445,6 +460,19 @@ function Recharge() {
                                 <span className="text-red-600">✗ Failed</span>
                               )}
                             </td>
+                            ):(
+                               <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                              {(recharge.status === 0 || recharge.status === 'pending') && (
+                                  <span className="text-yellow-600">✓ Pending</span>
+                              )}
+                              {(recharge.status === 1 || recharge.status === 'completed') && (
+                                <span className="text-green-600">✓ Completed</span>
+                              )}
+                              {recharge.status === 'rejected' && (
+                                <span className="text-red-600">✗ Failed</span>
+                              )}
+                            </td>
+                            )}
                           </tr>
                         ))}
                       </tbody>
@@ -552,7 +580,7 @@ function Recharge() {
                   })}
                 </div>
               </div>
-
+              {userInfo?.role==="supperadmin" ? (
               <div className="bg-white p-6 rounded-xl shadow-sm">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
                 <div className="space-y-3">
@@ -585,6 +613,7 @@ function Recharge() {
                     ))}
                 </div>
               </div>
+               ):("")}
 
               <div className="bg-white p-6 rounded-xl shadow-sm">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Summary</h3>
