@@ -34,7 +34,7 @@ function Recharge() {
   const { rechargeData = [], loading, updating, pagination, errorMessage, successMessage } = useSelector((state) => state.wallet);
   const { userInfo } = useSelector((state) => state.auth);
 
-  console.log("userInfoddd",userInfo);
+  // console.log("userInfoddd",userInfo);
   
   // State management
   const [selectedStatus, setSelectedStatus] = useState('all');
@@ -219,8 +219,8 @@ function Recharge() {
     const rejected = rechargeData.filter(r => r.status === 'rejected').length;
     const totalAmount = rechargeData.reduce((sum, r) => sum + r.money, 0);
     const totalcomAmount = rechargeData.reduce((sum, r) => {
-  return r.status === "completed" ? sum + r.money : sum;
-}, 0);
+      return r.status === "completed" ? sum + r.money : sum;
+    }, 0);
     const todayAmount = rechargeData
       .filter(r => (r.status === 1 || r.status === 'completed') && new Date(r.createdAt).toDateString() === new Date().toDateString())
       .reduce((sum, r) => sum + r.money, 0);

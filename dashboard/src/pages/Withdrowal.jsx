@@ -25,7 +25,7 @@ const STATUS_ICONS = {
 function Withdrowal() {
   const dispatch = useDispatch();
   const { windrowalData, loading, updating, pagination, errorMessage, successMessage } = useSelector((state) => state.wallet);
-
+  const { userInfo } = useSelector((state) => state.auth);
   // State management
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -201,11 +201,14 @@ function Withdrowal() {
     const pending = windrowalData.filter(w => w.status === 'pending').length;
     const completed = windrowalData.filter(w => w.status === 'completed').length;
     const totalAmount = windrowalData.reduce((sum, w) => sum + w.amount, 0);
+  const totalcomAmount = windrowalData.reduce((sum, r) => {
+      return r.status === "completed" ? sum + r.money : sum;
+    }, 0);
     const todayAmount = windrowalData
       .filter(w => w.status === 'completed' && new Date(w.createdAt).toDateString() === new Date().toDateString())
       .reduce((sum, w) => sum + w.amount, 0);
 
-    return { total, pending, completed, totalAmount, todayAmount };
+    return { total, pending, completed, totalAmount, todayAmount,totalcomAmount };
   };
 
   const stats = calculateStats();
@@ -218,7 +221,7 @@ function Withdrowal() {
       <div className="mx-auto overflow-hidden relative text-sm p-2 md:p-6">
         <div className="mt-4">
           <header className="bg-gradient-to-r from-indigo-600 to-purple-700 text-white shadow-lg">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div className="w-[90%] mx-auto px-4 sm:px-6 lg:px-8 py-6">
               <div className="flex justify-between items-center">
                 <div>
                   <h1 className="text-2xl font-bold">Withdrawal Management</h1>
@@ -253,7 +256,7 @@ function Withdrowal() {
               </div>
 
               {/* Stats */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mt-6">
                 <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4">
                   <div className="text-sm opacity-90">Total Requests</div>
                   <div className="text-2xl font-bold mt-1">{pagination.total || 0}</div>
@@ -267,6 +270,12 @@ function Withdrowal() {
                   <div className="text-2xl font-bold mt-1">{stats.completed}</div>
                 </div>
                 <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4">
+                  <div className="text-sm opacity-90">Total complete Amount</div>
+                  <div className="text-2xl font-bold mt-1">
+                    ₹{stats.totalcomAmount || 0}
+                  </div>
+                </div>
+                <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4">
                   <div className="text-sm opacity-90">Total Amount</div>
                   <div className="text-2xl font-bold mt-1">
                     ₹{stats.totalAmount}
@@ -277,7 +286,7 @@ function Withdrowal() {
           </header>
 
           {/* Main Content */}
-          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <main className="w-[90%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
             {/* Filters Section */}
             <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -385,6 +394,8 @@ function Withdrowal() {
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {formatDate(withdrawal.createdAt)}
                             </td>
+                            {userInfo?.role==="supperadmin" ? (
+
                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                               {(withdrawal.status === 'pending') && (
                                 <StatusUpdateDropdown 
@@ -396,6 +407,19 @@ function Withdrowal() {
                                 <span className="text-gray-400">{withdrawal.status}</span>
                               ) : null}
                             </td>
+                            ):(
+                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                              {(withdrawal.status === 0 || withdrawal.status === 'pending') && (
+                                  <span className="text-yellow-600">✓ Pending</span>
+                              )}
+                              {(withdrawal.status === 1 || withdrawal.status === 'completed') && (
+                                <span className="text-green-600">✓ Completed</span>
+                              )}
+                              {withdrawal.status === 'rejected' && (
+                                <span className="text-red-600">✗ Failed</span>
+                              )}
+                            </td>
+                            )}
                           </tr>
                         ))}
                       </tbody>
@@ -500,6 +524,7 @@ function Withdrowal() {
                   })}
                 </div>
               </div>
+              {userInfo?.role==="supperadmin" ? (
 
               <div className="bg-white p-6 rounded-xl shadow-sm">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
@@ -524,6 +549,8 @@ function Withdrowal() {
                     ))}
                 </div>
               </div>
+              ):("")}
+
 
               <div className="bg-white p-6 rounded-xl shadow-sm">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Summary</h3>
