@@ -25,7 +25,7 @@ const STATUS_ICONS = {
 function Withdrowal() {
   const dispatch = useDispatch();
   const { windrowalData, loading, updating, pagination, errorMessage, successMessage } = useSelector((state) => state.wallet);
-  const { userInfo } = useSelector((state) => state.auth);
+
   // State management
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -333,7 +333,7 @@ function Withdrowal() {
                     <table className="min-w-full divide-y divide-gray-200">
                       <thead className="bg-gray-50">
                         <tr>
-                          {['User ID', 'Amount', 'Account Details', 'Status', 'Date', 'Actions'].map((header, idx) => (
+                          {['User ID', 'Amount', 'Account Details', 'Status', 'Date', ...(userInfo?.role === 'supperadmin' ? ['Actions'] : [])].map((header, idx) => (
                             <th
                               key={idx}
                               className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -394,8 +394,6 @@ function Withdrowal() {
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {formatDate(withdrawal.createdAt)}
                             </td>
-                            {userInfo?.role==="supperadmin" ? (
-
                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                               {(withdrawal.status === 'pending') && (
                                 <StatusUpdateDropdown 
@@ -407,19 +405,6 @@ function Withdrowal() {
                                 <span className="text-gray-400">{withdrawal.status}</span>
                               ) : null}
                             </td>
-                            ):(
-                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                              {(withdrawal.status === 0 || withdrawal.status === 'pending') && (
-                                  <span className="text-yellow-600">✓ Pending</span>
-                              )}
-                              {(withdrawal.status === 1 || withdrawal.status === 'completed') && (
-                                <span className="text-green-600">✓ Completed</span>
-                              )}
-                              {withdrawal.status === 'rejected' && (
-                                <span className="text-red-600">✗ Failed</span>
-                              )}
-                            </td>
-                            )}
                           </tr>
                         ))}
                       </tbody>
@@ -527,7 +512,7 @@ function Withdrowal() {
               {userInfo?.role==="supperadmin" ? (
 
               <div className="bg-white p-6 rounded-xl shadow-sm">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">{userInfo?.role === 'supperadmin' ? 'Quick Actions' : 'Pending Requests'}</h3>
                 <div className="space-y-3">
                   {windrowalData
                     .filter(w => w.status === 'pending')
@@ -538,13 +523,17 @@ function Withdrowal() {
                           <div className="font-medium">₹{withdrawal.amount}</div>
                           <div className="text-sm text-gray-500">Ac: {withdrawal.accountnumber?.slice(-4)}</div>
                         </div>
-                        <button
-                          onClick={() => handleStatusUpdate(withdrawal._id, 'approved')}
-                          disabled={updating}
-                          className="px-3 py-1 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 disabled:opacity-50"
-                        >
-                          {updating ? 'Processing...' : 'Approve'}
-                        </button>
+                        {userInfo?.role === 'supperadmin' ? (
+                          <button
+                            onClick={() => handleStatusUpdate(withdrawal._id, 'approved')}
+                            disabled={updating}
+                            className="px-3 py-1 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+                          >
+                            {updating ? 'Processing...' : 'Approve'}
+                          </button>
+                        ) : (
+                          <StatusBadge status={withdrawal.status} />
+                        )}
                       </div>
                     ))}
                 </div>

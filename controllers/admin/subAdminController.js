@@ -1193,7 +1193,7 @@ export const userSetting = async (req, res) => {
     }
 
 
-    // console.log("masterPassword", masterPassword)
+    // console.log("masterPassword", masterPassword,subAdmin.password)
 
     // ✅ Verify Master Password
     const isMatch = await bcrypt.compare(masterPassword, subAdmin.password);
